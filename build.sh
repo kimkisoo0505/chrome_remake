@@ -65,7 +65,7 @@ echo "[4/5] Compiling 10.15 compatibility shim & launcher..."
 LIB_DIR="$APP_OUT/Contents/Frameworks/Google Chrome Framework.framework/Versions/$VER/Libraries"
 clang++ -arch x86_64 -mmacosx-version-min=10.15 -shared -fobjc-arc \
   -framework Foundation -framework AppKit -framework CoreGraphics \
-  -framework CoreText -framework CoreVideo -framework CoreServices -framework Security \
+  -framework CoreText -framework CoreVideo -framework CoreServices -framework Security -framework GameController \
   -Wl,-reexport_framework,ApplicationServices -Wl,-reexport_framework,AVFoundation \
   -install_name "@loader_path/Libraries/libchrome1015shim.dylib" \
   -o "$LIB_DIR/libchrome1015shim.dylib" \

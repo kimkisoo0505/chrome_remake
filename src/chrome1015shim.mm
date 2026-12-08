@@ -5,6 +5,7 @@
 #import <CoreVideo/CoreVideo.h>
 #import <CoreServices/CoreServices.h>
 #import <Security/Security.h>
+#import <objc/runtime.h>
 #import <mach/mach.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -347,6 +348,20 @@ extern NSString * const GCHapticsLocalityRightTrigger = @"GCHapticsLocalityRight
 @implementation GCDualShockGamepad @end
 @interface GCXboxGamepad : NSObject @end
 @implementation GCXboxGamepad @end
+
+static void shim_setShouldMonitorBackgroundEvents(id self, SEL _cmd, BOOL flag) {}
+static BOOL shim_shouldMonitorBackgroundEvents(id self, SEL _cmd) { return NO; }
+
+__attribute__((constructor))
+static void init_gamecontroller_shim(void) {
+    Class gcMeta = objc_getMetaClass("GCController");
+    if (gcMeta) {
+        class_addMethod(gcMeta, @selector(setShouldMonitorBackgroundEvents:),
+                        (IMP)shim_setShouldMonitorBackgroundEvents, "v@:B");
+        class_addMethod(gcMeta, @selector(shouldMonitorBackgroundEvents),
+                        (IMP)shim_shouldMonitorBackgroundEvents, "B@:");
+    }
+}
 
 // ---------------- IOKit ----------------
 extern "C" {
